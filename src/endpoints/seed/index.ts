@@ -15,8 +15,8 @@ const collections: CollectionSlug[] = [
   'media',
   'pages',
   'posts',
-  'forms',
   'form-submissions',
+  'forms',
   'search',
 ]
 
@@ -59,9 +59,10 @@ export const seed = async ({
     ),
   )
 
-  await Promise.all(
-    collections.map((collection) => payload.db.deleteMany({ collection, req, where: {} })),
-  )
+  // One at a time: parallel deletes of related tables deadlock, and a form can only go after its submissions.
+  for (const collection of collections) {
+    await payload.db.deleteMany({ collection, req, where: {} })
+  }
 
   await Promise.all(
     collections
